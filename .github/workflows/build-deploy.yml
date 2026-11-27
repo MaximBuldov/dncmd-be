@@ -4,7 +4,7 @@ on:
   push:
     branches: ['master']
 
-# Never run two deploys at once: parallel `npm ci` runs out of memory on the server
+# Never run two deploys at once
 concurrency:
   group: be-prod-deploy
   cancel-in-progress: false
@@ -14,6 +14,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # The build runs here on the GitHub runner, not on the droplet:
+      # `npm ci` with dev deps + `nest build` need far more memory than the
+      # running app, so the droplet only gets the compiled `dist`.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prisma generate
+        # generate does not connect to the DB, the URL only has to be set
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+
+      - name: Build
+        run: npm run build
+
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
@@ -21,27 +45,35 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
 
+      - name: Upload build
+        # Into a staging folder; the live dist is swapped only after db push
+        run: |
+          rsync -az --delete \
+            dist/ \
+            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:/var/www/dncmd.com/api/app/dist.new/
+
       - name: Deploy (remote)
         run: |
           ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} "set -euo pipefail
             cd /var/www/dncmd.com/api/app
 
-            echo '--- git pull ---'
+            echo '--- git checkout ${{ github.sha }} ---'
             git fetch --all
-            git reset --hard origin/master
+            git reset --hard ${{ github.sha }}
 
             echo '--- node version ---'
             node -v
 
-            echo '--- install deps ---'
-            npm ci
+            echo '--- install prod deps ---'
+            npm ci --omit=dev
 
-            echo '--- prisma generate + db push ---'
-            npx prisma generate
+            echo '--- prisma db push ---'
             npx prisma db push
 
-            echo '--- build ---'
-            npm run build
+            echo '--- swap dist ---'
+            rm -rf dist.old
+            if [ -d dist ]; then mv dist dist.old; fi
+            mv dist.new dist
 
             echo '--- pm2 restart ---'
             pm2 restart dncmd-be || pm2 start dist/src/main.js --name dncmd-be
