@@ -3,6 +3,7 @@ import {
   IsArray,
   IsDate,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -36,6 +37,11 @@ export class CreateCouponDto {
   @IsOptional()
   @IsArray()
   allowed_cat?: number[];
+
+  @IsOptional()
+  @IsArray()
+  @IsInt({ each: true })
+  allowed_bundles?: number[];
 
   @IsOptional()
   @IsArray()

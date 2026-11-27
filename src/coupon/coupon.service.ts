@@ -43,11 +43,15 @@ export class CouponService {
         allowed_cat: {
           connect: data.allowed_cat?.map((id) => ({ id }))
         },
+        allowed_bundles: {
+          connect: data.allowed_bundles?.map((id) => ({ id }))
+        },
         isPublic: !data.allowed_users?.length
       },
       include: {
         allowed_users: selectUser,
-        allowed_cat: true
+        allowed_cat: true,
+        allowed_bundles: selectBundle
       }
     });
 
@@ -60,7 +64,9 @@ export class CouponService {
         code: coupon.code,
         amount: coupon.amount,
         discount_type: coupon.discount_type,
-        allowed_users: coupon.allowed_users.map((u) => u.id)
+        allowed_users: coupon.allowed_users.map((u) => u.id),
+        allowed_cat: coupon.allowed_cat.map((c) => c.id),
+        allowed_bundles: coupon.allowed_bundles.map((b) => b.id)
       }
     });
 
@@ -94,7 +100,8 @@ export class CouponService {
       },
       include: {
         allowed_users: true,
-        allowed_cat: true
+        allowed_cat: true,
+        allowed_bundles: selectBundle
       }
     });
   }
@@ -112,7 +119,8 @@ export class CouponService {
         ]
       },
       include: {
-        allowed_cat: true
+        allowed_cat: true,
+        allowed_bundles: selectBundle
       }
     });
 
@@ -170,11 +178,18 @@ export class CouponService {
           ? {
               set: data.allowed_cat.map((id) => ({ id }))
             }
+          : undefined,
+        allowed_bundles: !!data?.allowed_bundles
+          ? {
+              set: data.allowed_bundles.map((id) => ({ id }))
+            }
           : undefined
       },
       include: {
         used_by: selectUser,
-        allowed_users: selectUser
+        allowed_users: selectUser,
+        allowed_cat: true,
+        allowed_bundles: selectBundle
       }
     });
   }
@@ -217,7 +232,8 @@ export class CouponService {
           allowed_users: selectUser,
           used_by: selectUser,
           orders: true,
-          allowed_cat: true
+          allowed_cat: true,
+          allowed_bundles: selectBundle
         }
       }),
       this.prisma.coupon.count()
@@ -226,7 +242,7 @@ export class CouponService {
 
   private async validateCoupon(
     coupon: CouponGetPayload<{
-      include: { allowed_cat: true };
+      include: { allowed_cat: true; allowed_bundles: typeof selectBundle };
     }>,
     productIds: number[]
   ): Promise<CodeValidation> {
@@ -243,14 +259,41 @@ export class CouponService {
       };
     }
 
+    let candidates = products;
+
+    // Bundle-restricted coupon: applies only to products of an allowed bundle
+    // that is fully in the cart (i.e. the bundle discount is actually applied).
+    const allowedBundleIds = coupon.allowed_bundles.map((b) => b.id);
+    if (allowedBundleIds.length > 0) {
+      const groups = await this.bundleService.getProductsWithPrice(
+        products.map((p) => p.id)
+      );
+      const bundleProductIds = new Set(
+        groups
+          .filter((g) => allowedBundleIds.includes(g.id))
+          .flatMap((g) => g.products.map((p) => p.id))
+      );
+
+      if (bundleProductIds.size === 0) {
+        return {
+          valid: false,
+          coupon,
+          message:
+            'This coupon applies only when all classes of an eligible bundle are in your cart.'
+        };
+      }
+
+      candidates = products.filter((p) => bundleProductIds.has(p.id));
+    }
+
     const allowedCatIds = coupon.allowed_cat.map((c) => c.id);
     const hasCategoryRestriction = allowedCatIds.length > 0;
 
     const eligibleItems = hasCategoryRestriction
-      ? products.filter((item) =>
+      ? candidates.filter((item) =>
           item.categories.some((cat) => allowedCatIds.includes(cat.id))
         )
-      : products;
+      : candidates;
 
     if (eligibleItems.length === 0) {
       return {
@@ -273,6 +316,20 @@ export class CouponService {
     };
   }
 }
+
+const selectBundle = {
+  include: {
+    products: {
+      select: {
+        id: true,
+        name: true,
+        date_time: true,
+        categories: { select: { id: true, name: true } }
+      },
+      orderBy: { date_time: 'asc' }
+    }
+  }
+} as const;
 
 const selectUser = {
   select: {

@@ -1242,6 +1242,7 @@ export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeo
 export const BundleScalarFieldEnum = {
   id: 'id',
   created_at: 'created_at',
+  name: 'name',
   discount: 'discount'
 } as const
 

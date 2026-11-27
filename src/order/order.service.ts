@@ -1,7 +1,14 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import dayjs from 'dayjs';
 import { CouponService } from 'src/coupon/coupon.service';
-import { OrderStatus, Prisma, User } from 'src/generated/prisma/client';
+import { BundleService } from 'src/bundle/bundle.service';
+import {
+  Coupon,
+  OrderStatus,
+  PaymentMethod,
+  Prisma,
+  User
+} from 'src/generated/prisma/client';
 import { MailService } from 'src/mail/mail.service';
 import { PrismaService } from 'src/prisma.service';
 import { ProductService } from 'src/product/product.service';
@@ -20,20 +27,35 @@ export class OrderService {
     private prisma: PrismaService,
     private mailService: MailService,
     private productService: ProductService,
-    private couponService: CouponService
+    private couponService: CouponService,
+    private bundleService: BundleService
   ) {
     this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   }
 
   async create(data: CreateOrderDto, user: User) {
-    const coupons = data.coupons.reduce((acc, el) => acc + el.amount, 0);
-    const total =
-      data.line_items.reduce((acc, el) => acc + el.total, 0) - coupons;
-    const subtotal = data.line_items.reduce((acc, el) => acc + el.subtotal, 0);
+    // Prices and coupon amounts are always recomputed here: the client only
+    // tells us which classes and which coupon codes are in the cart.
+    const cart = await this.priceCart(
+      +user.id,
+      (data.line_items ?? []).map((el) => el?.product_id),
+      (data.coupons ?? []).map((el) => el?.code).filter(Boolean)
+    );
+    const { total, subtotal } = cart;
+
+    if (data.payment_method === PaymentMethod.coupon && total > 0)
+      throw new BadRequestException(
+        'Coupons do not cover the order total, choose another payment method'
+      );
+
+    if (data.payment_method === PaymentMethod.stripe)
+      await this.assertIntentAmount(data.stripe_id, total);
 
     const order = await this.prisma.order.create({
       data: {
-        ...data,
+        payment_method: data.payment_method,
+        note: data.note,
+        status: OrderStatus.processing,
         total,
         subtotal,
         stripe_id: data.stripe_id || dayjs().toString(),
@@ -42,14 +64,14 @@ export class OrderService {
         },
         line_items: {
           createMany: {
-            data: data.line_items.map((el) => ({
+            data: cart.line_items.map((el) => ({
               ...el,
               user_id: +user.id
             }))
           }
         },
         coupons: {
-          connect: data.coupons.map((el) => ({ code: el.code }))
+          connect: cart.coupons.map((el) => ({ code: el.code }))
         }
       },
       include: {
@@ -75,17 +97,19 @@ export class OrderService {
       'decrement'
     );
 
-    data.coupons.forEach((coupon) => {
+    cart.coupons.forEach((coupon) => {
       this.couponService.useCoupon(user.id, coupon, 'connect');
     });
 
     return order;
   }
 
-  async createIntent({ total }: CreateIntentDto) {
-    if (total < 0.5) throw new Error('Amount must be at least 50 cents');
+  async createIntent({ products, coupons }: CreateIntentDto, user: User) {
+    const { total } = await this.priceCart(+user.id, products, coupons);
+    if (total < 0.5)
+      throw new BadRequestException('Amount must be at least 50 cents');
 
-    const totalInCents = Math.round(total * 100);
+    const totalInCents = toCents(total);
 
     try {
       const paymentIntent = await this.stripe.paymentIntents.create({
@@ -98,12 +122,80 @@ export class OrderService {
 
       return {
         paymentIntentId: paymentIntent.id,
-        clientSecret: paymentIntent.client_secret
+        clientSecret: paymentIntent.client_secret,
+        total
       };
     } catch (error) {
       console.log(error);
       throw error;
     }
+  }
+
+  /**
+   * Server-side price of a cart: bundle discounts from the DB and coupons
+   * re-validated for this user and these classes.
+   */
+  private async priceCart(
+    userId: number,
+    productIds: number[] = [],
+    couponCodes: string[] = []
+  ) {
+    const ids = [...new Set(productIds.map(Number))];
+    if (ids.length === 0) throw new BadRequestException('Cart is empty');
+
+    const products = (
+      await this.bundleService.getProductsWithPrice(ids)
+    ).flatMap((group) => group.products);
+    if (products.length !== ids.length)
+      throw new BadRequestException('Some classes in the cart were not found');
+    if (products.some((p) => p.is_canceled))
+      throw new BadRequestException('Some classes in the cart are canceled');
+
+    const line_items = products.map((p) => ({
+      product_id: p.id,
+      subtotal: p.price,
+      total: p.sale_price || p.price
+    }));
+    const itemsTotal = line_items.reduce((acc, el) => acc + el.total, 0);
+    const subtotal = line_items.reduce((acc, el) => acc + el.subtotal, 0);
+
+    const codes = [...new Set(couponCodes.map((c) => c.toLowerCase()))];
+    const coupons: Coupon[] = [];
+    for (const code of codes) {
+      const res = await this.couponService.findOne(userId, {
+        code,
+        products: ids
+      });
+      if (!res.valid)
+        throw new BadRequestException(
+          `Coupon "${code}": ${res.message ?? 'not valid'}`
+        );
+      coupons.push(res.coupon);
+    }
+    const couponsTotal = coupons.reduce((acc, el) => acc + el.amount, 0);
+
+    return {
+      line_items,
+      coupons,
+      subtotal: round2(subtotal),
+      total: round2(Math.max(0, itemsTotal - couponsTotal))
+    };
+  }
+
+  private async assertIntentAmount(intentId: string, total: number) {
+    if (!intentId) throw new BadRequestException('Payment intent is missing');
+
+    let intent: Stripe.PaymentIntent;
+    try {
+      intent = await this.stripe.paymentIntents.retrieve(intentId);
+    } catch {
+      throw new BadRequestException('Payment intent not found');
+    }
+
+    if (intent.currency !== 'usd' || intent.amount !== toCents(total))
+      throw new BadRequestException(
+        'Cart has changed since checkout started, please try again'
+      );
   }
 
   async findAll({
@@ -260,3 +352,6 @@ export class OrderService {
     return order;
   }
 }
+
+const toCents = (amount: number) => Math.round(amount * 100);
+const round2 = (amount: number) => toCents(amount) / 100;
