@@ -1,10 +1,28 @@
-import { IsArray, IsNotEmpty } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  ArrayNotEmpty,
+  IsArray,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min
+} from 'class-validator';
 
 export class CreateBundleDto {
   @IsArray()
-  @IsNotEmpty()
+  @ArrayNotEmpty()
+  @IsInt({ each: true })
   products: number[];
 
-  @IsNotEmpty()
-  discount: number | string;
+  @Transform(({ value }) => (value === '' || value == null ? value : +value))
+  @IsNumber()
+  @Min(0)
+  discount: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  name?: string | null;
 }

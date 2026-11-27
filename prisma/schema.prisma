@@ -60,8 +60,11 @@ model Product {
 model Bundle {
   id         Int       @id @default(autoincrement())
   created_at DateTime  @default(now())
+  // Optional custom name; when empty the UI generates one from the classes
+  name       String?
   discount   Float
   products   Product[]
+  coupons    Coupon[]
 
   @@map("bundle")
 }
@@ -113,13 +116,14 @@ model Coupon {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  code          String       @unique
-  amount        Float
-  discount_type DiscountType @default(fixed_cart)
-  description   String?
-  date_expires  DateTime?
-  allowed_cat   Category[]
-  isPublic      Boolean      @default(false)
+  code            String       @unique
+  amount          Float
+  discount_type   DiscountType @default(fixed_cart)
+  description     String?
+  date_expires    DateTime?
+  allowed_cat     Category[]
+  allowed_bundles Bundle[]
+  isPublic        Boolean      @default(false)
 
   used_by       User[] @relation("usedCoupons")
   allowed_users User[] @relation("allowedCoupons")

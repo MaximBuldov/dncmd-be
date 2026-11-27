@@ -39,18 +39,21 @@ export type BundleSumAggregateOutputType = {
 export type BundleMinAggregateOutputType = {
   id: number | null
   created_at: Date | null
+  name: string | null
   discount: number | null
 }
 
 export type BundleMaxAggregateOutputType = {
   id: number | null
   created_at: Date | null
+  name: string | null
   discount: number | null
 }
 
 export type BundleCountAggregateOutputType = {
   id: number
   created_at: number
+  name: number
   discount: number
   _all: number
 }
@@ -69,18 +72,21 @@ export type BundleSumAggregateInputType = {
 export type BundleMinAggregateInputType = {
   id?: true
   created_at?: true
+  name?: true
   discount?: true
 }
 
 export type BundleMaxAggregateInputType = {
   id?: true
   created_at?: true
+  name?: true
   discount?: true
 }
 
 export type BundleCountAggregateInputType = {
   id?: true
   created_at?: true
+  name?: true
   discount?: true
   _all?: true
 }
@@ -174,6 +180,7 @@ export type BundleGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 export type BundleGroupByOutputType = {
   id: number
   created_at: Date
+  name: string | null
   discount: number
   _count: BundleCountAggregateOutputType | null
   _avg: BundleAvgAggregateOutputType | null
@@ -203,15 +210,19 @@ export type BundleWhereInput = {
   NOT?: Prisma.BundleWhereInput | Prisma.BundleWhereInput[]
   id?: Prisma.IntFilter<"Bundle"> | number
   created_at?: Prisma.DateTimeFilter<"Bundle"> | Date | string
+  name?: Prisma.StringNullableFilter<"Bundle"> | string | null
   discount?: Prisma.FloatFilter<"Bundle"> | number
   products?: Prisma.ProductListRelationFilter
+  coupons?: Prisma.CouponListRelationFilter
 }
 
 export type BundleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
   discount?: Prisma.SortOrder
   products?: Prisma.ProductOrderByRelationAggregateInput
+  coupons?: Prisma.CouponOrderByRelationAggregateInput
 }
 
 export type BundleWhereUniqueInput = Prisma.AtLeast<{
@@ -220,13 +231,16 @@ export type BundleWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.BundleWhereInput[]
   NOT?: Prisma.BundleWhereInput | Prisma.BundleWhereInput[]
   created_at?: Prisma.DateTimeFilter<"Bundle"> | Date | string
+  name?: Prisma.StringNullableFilter<"Bundle"> | string | null
   discount?: Prisma.FloatFilter<"Bundle"> | number
   products?: Prisma.ProductListRelationFilter
+  coupons?: Prisma.CouponListRelationFilter
 }, "id">
 
 export type BundleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
   discount?: Prisma.SortOrder
   _count?: Prisma.BundleCountOrderByAggregateInput
   _avg?: Prisma.BundleAvgOrderByAggregateInput
@@ -241,49 +255,61 @@ export type BundleScalarWhereWithAggregatesInput = {
   NOT?: Prisma.BundleScalarWhereWithAggregatesInput | Prisma.BundleScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Bundle"> | number
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Bundle"> | Date | string
+  name?: Prisma.StringNullableWithAggregatesFilter<"Bundle"> | string | null
   discount?: Prisma.FloatWithAggregatesFilter<"Bundle"> | number
 }
 
 export type BundleCreateInput = {
   created_at?: Date | string
+  name?: string | null
   discount: number
   products?: Prisma.ProductCreateNestedManyWithoutBundleInput
+  coupons?: Prisma.CouponCreateNestedManyWithoutAllowed_bundlesInput
 }
 
 export type BundleUncheckedCreateInput = {
   id?: number
   created_at?: Date | string
+  name?: string | null
   discount: number
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBundleInput
+  coupons?: Prisma.CouponUncheckedCreateNestedManyWithoutAllowed_bundlesInput
 }
 
 export type BundleUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
   products?: Prisma.ProductUpdateManyWithoutBundleNestedInput
+  coupons?: Prisma.CouponUpdateManyWithoutAllowed_bundlesNestedInput
 }
 
 export type BundleUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
   products?: Prisma.ProductUncheckedUpdateManyWithoutBundleNestedInput
+  coupons?: Prisma.CouponUncheckedUpdateManyWithoutAllowed_bundlesNestedInput
 }
 
 export type BundleCreateManyInput = {
   id?: number
   created_at?: Date | string
+  name?: string | null
   discount: number
 }
 
 export type BundleUpdateManyMutationInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
 }
 
 export type BundleUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
 }
 
@@ -295,6 +321,7 @@ export type BundleNullableScalarRelationFilter = {
 export type BundleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   discount?: Prisma.SortOrder
 }
 
@@ -306,18 +333,30 @@ export type BundleAvgOrderByAggregateInput = {
 export type BundleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   discount?: Prisma.SortOrder
 }
 
 export type BundleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   discount?: Prisma.SortOrder
 }
 
 export type BundleSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+}
+
+export type BundleListRelationFilter = {
+  every?: Prisma.BundleWhereInput
+  some?: Prisma.BundleWhereInput
+  none?: Prisma.BundleWhereInput
+}
+
+export type BundleOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type BundleCreateNestedOneWithoutProductsInput = {
@@ -336,15 +375,61 @@ export type BundleUpdateOneWithoutProductsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BundleUpdateToOneWithWhereWithoutProductsInput, Prisma.BundleUpdateWithoutProductsInput>, Prisma.BundleUncheckedUpdateWithoutProductsInput>
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
+export type BundleCreateNestedManyWithoutCouponsInput = {
+  create?: Prisma.XOR<Prisma.BundleCreateWithoutCouponsInput, Prisma.BundleUncheckedCreateWithoutCouponsInput> | Prisma.BundleCreateWithoutCouponsInput[] | Prisma.BundleUncheckedCreateWithoutCouponsInput[]
+  connectOrCreate?: Prisma.BundleCreateOrConnectWithoutCouponsInput | Prisma.BundleCreateOrConnectWithoutCouponsInput[]
+  connect?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+}
+
+export type BundleUncheckedCreateNestedManyWithoutCouponsInput = {
+  create?: Prisma.XOR<Prisma.BundleCreateWithoutCouponsInput, Prisma.BundleUncheckedCreateWithoutCouponsInput> | Prisma.BundleCreateWithoutCouponsInput[] | Prisma.BundleUncheckedCreateWithoutCouponsInput[]
+  connectOrCreate?: Prisma.BundleCreateOrConnectWithoutCouponsInput | Prisma.BundleCreateOrConnectWithoutCouponsInput[]
+  connect?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+}
+
+export type BundleUpdateManyWithoutCouponsNestedInput = {
+  create?: Prisma.XOR<Prisma.BundleCreateWithoutCouponsInput, Prisma.BundleUncheckedCreateWithoutCouponsInput> | Prisma.BundleCreateWithoutCouponsInput[] | Prisma.BundleUncheckedCreateWithoutCouponsInput[]
+  connectOrCreate?: Prisma.BundleCreateOrConnectWithoutCouponsInput | Prisma.BundleCreateOrConnectWithoutCouponsInput[]
+  upsert?: Prisma.BundleUpsertWithWhereUniqueWithoutCouponsInput | Prisma.BundleUpsertWithWhereUniqueWithoutCouponsInput[]
+  set?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  disconnect?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  delete?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  connect?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  update?: Prisma.BundleUpdateWithWhereUniqueWithoutCouponsInput | Prisma.BundleUpdateWithWhereUniqueWithoutCouponsInput[]
+  updateMany?: Prisma.BundleUpdateManyWithWhereWithoutCouponsInput | Prisma.BundleUpdateManyWithWhereWithoutCouponsInput[]
+  deleteMany?: Prisma.BundleScalarWhereInput | Prisma.BundleScalarWhereInput[]
+}
+
+export type BundleUncheckedUpdateManyWithoutCouponsNestedInput = {
+  create?: Prisma.XOR<Prisma.BundleCreateWithoutCouponsInput, Prisma.BundleUncheckedCreateWithoutCouponsInput> | Prisma.BundleCreateWithoutCouponsInput[] | Prisma.BundleUncheckedCreateWithoutCouponsInput[]
+  connectOrCreate?: Prisma.BundleCreateOrConnectWithoutCouponsInput | Prisma.BundleCreateOrConnectWithoutCouponsInput[]
+  upsert?: Prisma.BundleUpsertWithWhereUniqueWithoutCouponsInput | Prisma.BundleUpsertWithWhereUniqueWithoutCouponsInput[]
+  set?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  disconnect?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  delete?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  connect?: Prisma.BundleWhereUniqueInput | Prisma.BundleWhereUniqueInput[]
+  update?: Prisma.BundleUpdateWithWhereUniqueWithoutCouponsInput | Prisma.BundleUpdateWithWhereUniqueWithoutCouponsInput[]
+  updateMany?: Prisma.BundleUpdateManyWithWhereWithoutCouponsInput | Prisma.BundleUpdateManyWithWhereWithoutCouponsInput[]
+  deleteMany?: Prisma.BundleScalarWhereInput | Prisma.BundleScalarWhereInput[]
+}
+
 export type BundleCreateWithoutProductsInput = {
   created_at?: Date | string
+  name?: string | null
   discount: number
+  coupons?: Prisma.CouponCreateNestedManyWithoutAllowed_bundlesInput
 }
 
 export type BundleUncheckedCreateWithoutProductsInput = {
   id?: number
   created_at?: Date | string
+  name?: string | null
   discount: number
+  coupons?: Prisma.CouponUncheckedCreateNestedManyWithoutAllowed_bundlesInput
 }
 
 export type BundleCreateOrConnectWithoutProductsInput = {
@@ -365,12 +450,84 @@ export type BundleUpdateToOneWithWhereWithoutProductsInput = {
 
 export type BundleUpdateWithoutProductsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  coupons?: Prisma.CouponUpdateManyWithoutAllowed_bundlesNestedInput
 }
 
 export type BundleUncheckedUpdateWithoutProductsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  coupons?: Prisma.CouponUncheckedUpdateManyWithoutAllowed_bundlesNestedInput
+}
+
+export type BundleCreateWithoutCouponsInput = {
+  created_at?: Date | string
+  name?: string | null
+  discount: number
+  products?: Prisma.ProductCreateNestedManyWithoutBundleInput
+}
+
+export type BundleUncheckedCreateWithoutCouponsInput = {
+  id?: number
+  created_at?: Date | string
+  name?: string | null
+  discount: number
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBundleInput
+}
+
+export type BundleCreateOrConnectWithoutCouponsInput = {
+  where: Prisma.BundleWhereUniqueInput
+  create: Prisma.XOR<Prisma.BundleCreateWithoutCouponsInput, Prisma.BundleUncheckedCreateWithoutCouponsInput>
+}
+
+export type BundleUpsertWithWhereUniqueWithoutCouponsInput = {
+  where: Prisma.BundleWhereUniqueInput
+  update: Prisma.XOR<Prisma.BundleUpdateWithoutCouponsInput, Prisma.BundleUncheckedUpdateWithoutCouponsInput>
+  create: Prisma.XOR<Prisma.BundleCreateWithoutCouponsInput, Prisma.BundleUncheckedCreateWithoutCouponsInput>
+}
+
+export type BundleUpdateWithWhereUniqueWithoutCouponsInput = {
+  where: Prisma.BundleWhereUniqueInput
+  data: Prisma.XOR<Prisma.BundleUpdateWithoutCouponsInput, Prisma.BundleUncheckedUpdateWithoutCouponsInput>
+}
+
+export type BundleUpdateManyWithWhereWithoutCouponsInput = {
+  where: Prisma.BundleScalarWhereInput
+  data: Prisma.XOR<Prisma.BundleUpdateManyMutationInput, Prisma.BundleUncheckedUpdateManyWithoutCouponsInput>
+}
+
+export type BundleScalarWhereInput = {
+  AND?: Prisma.BundleScalarWhereInput | Prisma.BundleScalarWhereInput[]
+  OR?: Prisma.BundleScalarWhereInput[]
+  NOT?: Prisma.BundleScalarWhereInput | Prisma.BundleScalarWhereInput[]
+  id?: Prisma.IntFilter<"Bundle"> | number
+  created_at?: Prisma.DateTimeFilter<"Bundle"> | Date | string
+  name?: Prisma.StringNullableFilter<"Bundle"> | string | null
+  discount?: Prisma.FloatFilter<"Bundle"> | number
+}
+
+export type BundleUpdateWithoutCouponsInput = {
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  products?: Prisma.ProductUpdateManyWithoutBundleNestedInput
+}
+
+export type BundleUncheckedUpdateWithoutCouponsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBundleNestedInput
+}
+
+export type BundleUncheckedUpdateManyWithoutCouponsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
 }
 
@@ -381,10 +538,12 @@ export type BundleUncheckedUpdateWithoutProductsInput = {
 
 export type BundleCountOutputType = {
   products: number
+  coupons: number
 }
 
 export type BundleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | BundleCountOutputTypeCountProductsArgs
+  coupons?: boolean | BundleCountOutputTypeCountCouponsArgs
 }
 
 /**
@@ -404,36 +563,49 @@ export type BundleCountOutputTypeCountProductsArgs<ExtArgs extends runtime.Types
   where?: Prisma.ProductWhereInput
 }
 
+/**
+ * BundleCountOutputType without action
+ */
+export type BundleCountOutputTypeCountCouponsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CouponWhereInput
+}
+
 
 export type BundleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   created_at?: boolean
+  name?: boolean
   discount?: boolean
   products?: boolean | Prisma.Bundle$productsArgs<ExtArgs>
+  coupons?: boolean | Prisma.Bundle$couponsArgs<ExtArgs>
   _count?: boolean | Prisma.BundleCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bundle"]>
 
 export type BundleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   created_at?: boolean
+  name?: boolean
   discount?: boolean
 }, ExtArgs["result"]["bundle"]>
 
 export type BundleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   created_at?: boolean
+  name?: boolean
   discount?: boolean
 }, ExtArgs["result"]["bundle"]>
 
 export type BundleSelectScalar = {
   id?: boolean
   created_at?: boolean
+  name?: boolean
   discount?: boolean
 }
 
-export type BundleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "created_at" | "discount", ExtArgs["result"]["bundle"]>
+export type BundleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "created_at" | "name" | "discount", ExtArgs["result"]["bundle"]>
 export type BundleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | Prisma.Bundle$productsArgs<ExtArgs>
+  coupons?: boolean | Prisma.Bundle$couponsArgs<ExtArgs>
   _count?: boolean | Prisma.BundleCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BundleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -443,10 +615,12 @@ export type $BundlePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Bundle"
   objects: {
     products: Prisma.$ProductPayload<ExtArgs>[]
+    coupons: Prisma.$CouponPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     created_at: Date
+    name: string | null
     discount: number
   }, ExtArgs["result"]["bundle"]>
   composites: {}
@@ -843,6 +1017,7 @@ readonly fields: BundleFieldRefs;
 export interface Prisma__BundleClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   products<T extends Prisma.Bundle$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bundle$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  coupons<T extends Prisma.Bundle$couponsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bundle$couponsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CouponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -874,6 +1049,7 @@ export interface Prisma__BundleClient<T, Null = never, ExtArgs extends runtime.T
 export interface BundleFieldRefs {
   readonly id: Prisma.FieldRef<"Bundle", 'Int'>
   readonly created_at: Prisma.FieldRef<"Bundle", 'DateTime'>
+  readonly name: Prisma.FieldRef<"Bundle", 'String'>
   readonly discount: Prisma.FieldRef<"Bundle", 'Float'>
 }
     
@@ -1289,6 +1465,30 @@ export type Bundle$productsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ProductScalarFieldEnum | Prisma.ProductScalarFieldEnum[]
+}
+
+/**
+ * Bundle.coupons
+ */
+export type Bundle$couponsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Coupon
+   */
+  select?: Prisma.CouponSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Coupon
+   */
+  omit?: Prisma.CouponOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CouponInclude<ExtArgs> | null
+  where?: Prisma.CouponWhereInput
+  orderBy?: Prisma.CouponOrderByWithRelationInput | Prisma.CouponOrderByWithRelationInput[]
+  cursor?: Prisma.CouponWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CouponScalarFieldEnum | Prisma.CouponScalarFieldEnum[]
 }
 
 /**

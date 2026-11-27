@@ -36,8 +36,11 @@ export class OrderController {
 
   @Auth()
   @Post('intent')
-  createIntent(@Body() createIntentDto: CreateIntentDto) {
-    return this.orderService.createIntent(createIntentDto);
+  createIntent(
+    @Body() createIntentDto: CreateIntentDto,
+    @CurrentUser() user: User
+  ) {
+    return this.orderService.createIntent(createIntentDto, user);
   }
 
   @Auth()

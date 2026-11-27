@@ -253,6 +253,7 @@ export type CouponWhereInput = {
   date_expires?: Prisma.DateTimeNullableFilter<"Coupon"> | Date | string | null
   isPublic?: Prisma.BoolFilter<"Coupon"> | boolean
   allowed_cat?: Prisma.CategoryListRelationFilter
+  allowed_bundles?: Prisma.BundleListRelationFilter
   used_by?: Prisma.UserListRelationFilter
   allowed_users?: Prisma.UserListRelationFilter
   orders?: Prisma.OrderListRelationFilter
@@ -269,6 +270,7 @@ export type CouponOrderByWithRelationInput = {
   date_expires?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublic?: Prisma.SortOrder
   allowed_cat?: Prisma.CategoryOrderByRelationAggregateInput
+  allowed_bundles?: Prisma.BundleOrderByRelationAggregateInput
   used_by?: Prisma.UserOrderByRelationAggregateInput
   allowed_users?: Prisma.UserOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
@@ -288,6 +290,7 @@ export type CouponWhereUniqueInput = Prisma.AtLeast<{
   date_expires?: Prisma.DateTimeNullableFilter<"Coupon"> | Date | string | null
   isPublic?: Prisma.BoolFilter<"Coupon"> | boolean
   allowed_cat?: Prisma.CategoryListRelationFilter
+  allowed_bundles?: Prisma.BundleListRelationFilter
   used_by?: Prisma.UserListRelationFilter
   allowed_users?: Prisma.UserListRelationFilter
   orders?: Prisma.OrderListRelationFilter
@@ -335,6 +338,7 @@ export type CouponCreateInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserCreateNestedManyWithoutUsed_couponsInput
   allowed_users?: Prisma.UserCreateNestedManyWithoutCouponsInput
   orders?: Prisma.OrderCreateNestedManyWithoutCouponsInput
@@ -351,6 +355,7 @@ export type CouponUncheckedCreateInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryUncheckedCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleUncheckedCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserUncheckedCreateNestedManyWithoutUsed_couponsInput
   allowed_users?: Prisma.UserUncheckedCreateNestedManyWithoutCouponsInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCouponsInput
@@ -366,6 +371,7 @@ export type CouponUpdateInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUpdateManyWithoutUsed_couponsNestedInput
   allowed_users?: Prisma.UserUpdateManyWithoutCouponsNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCouponsNestedInput
@@ -382,6 +388,7 @@ export type CouponUncheckedUpdateInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUncheckedUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUncheckedUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUncheckedUpdateManyWithoutUsed_couponsNestedInput
   allowed_users?: Prisma.UserUncheckedUpdateManyWithoutCouponsNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCouponsNestedInput
@@ -554,6 +561,44 @@ export type CouponUncheckedUpdateManyWithoutAllowed_usersNestedInput = {
   deleteMany?: Prisma.CouponScalarWhereInput | Prisma.CouponScalarWhereInput[]
 }
 
+export type CouponCreateNestedManyWithoutAllowed_bundlesInput = {
+  create?: Prisma.XOR<Prisma.CouponCreateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput> | Prisma.CouponCreateWithoutAllowed_bundlesInput[] | Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput[]
+  connectOrCreate?: Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput | Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput[]
+  connect?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+}
+
+export type CouponUncheckedCreateNestedManyWithoutAllowed_bundlesInput = {
+  create?: Prisma.XOR<Prisma.CouponCreateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput> | Prisma.CouponCreateWithoutAllowed_bundlesInput[] | Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput[]
+  connectOrCreate?: Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput | Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput[]
+  connect?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+}
+
+export type CouponUpdateManyWithoutAllowed_bundlesNestedInput = {
+  create?: Prisma.XOR<Prisma.CouponCreateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput> | Prisma.CouponCreateWithoutAllowed_bundlesInput[] | Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput[]
+  connectOrCreate?: Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput | Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput[]
+  upsert?: Prisma.CouponUpsertWithWhereUniqueWithoutAllowed_bundlesInput | Prisma.CouponUpsertWithWhereUniqueWithoutAllowed_bundlesInput[]
+  set?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  disconnect?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  delete?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  connect?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  update?: Prisma.CouponUpdateWithWhereUniqueWithoutAllowed_bundlesInput | Prisma.CouponUpdateWithWhereUniqueWithoutAllowed_bundlesInput[]
+  updateMany?: Prisma.CouponUpdateManyWithWhereWithoutAllowed_bundlesInput | Prisma.CouponUpdateManyWithWhereWithoutAllowed_bundlesInput[]
+  deleteMany?: Prisma.CouponScalarWhereInput | Prisma.CouponScalarWhereInput[]
+}
+
+export type CouponUncheckedUpdateManyWithoutAllowed_bundlesNestedInput = {
+  create?: Prisma.XOR<Prisma.CouponCreateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput> | Prisma.CouponCreateWithoutAllowed_bundlesInput[] | Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput[]
+  connectOrCreate?: Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput | Prisma.CouponCreateOrConnectWithoutAllowed_bundlesInput[]
+  upsert?: Prisma.CouponUpsertWithWhereUniqueWithoutAllowed_bundlesInput | Prisma.CouponUpsertWithWhereUniqueWithoutAllowed_bundlesInput[]
+  set?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  disconnect?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  delete?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  connect?: Prisma.CouponWhereUniqueInput | Prisma.CouponWhereUniqueInput[]
+  update?: Prisma.CouponUpdateWithWhereUniqueWithoutAllowed_bundlesInput | Prisma.CouponUpdateWithWhereUniqueWithoutAllowed_bundlesInput[]
+  updateMany?: Prisma.CouponUpdateManyWithWhereWithoutAllowed_bundlesInput | Prisma.CouponUpdateManyWithWhereWithoutAllowed_bundlesInput[]
+  deleteMany?: Prisma.CouponScalarWhereInput | Prisma.CouponScalarWhereInput[]
+}
+
 export type CouponCreateNestedManyWithoutOrdersInput = {
   create?: Prisma.XOR<Prisma.CouponCreateWithoutOrdersInput, Prisma.CouponUncheckedCreateWithoutOrdersInput> | Prisma.CouponCreateWithoutOrdersInput[] | Prisma.CouponUncheckedCreateWithoutOrdersInput[]
   connectOrCreate?: Prisma.CouponCreateOrConnectWithoutOrdersInput | Prisma.CouponCreateOrConnectWithoutOrdersInput[]
@@ -648,6 +693,7 @@ export type CouponCreateWithoutUsed_byInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleCreateNestedManyWithoutCouponsInput
   allowed_users?: Prisma.UserCreateNestedManyWithoutCouponsInput
   orders?: Prisma.OrderCreateNestedManyWithoutCouponsInput
 }
@@ -663,6 +709,7 @@ export type CouponUncheckedCreateWithoutUsed_byInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryUncheckedCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleUncheckedCreateNestedManyWithoutCouponsInput
   allowed_users?: Prisma.UserUncheckedCreateNestedManyWithoutCouponsInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCouponsInput
 }
@@ -682,6 +729,7 @@ export type CouponCreateWithoutAllowed_usersInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserCreateNestedManyWithoutUsed_couponsInput
   orders?: Prisma.OrderCreateNestedManyWithoutCouponsInput
 }
@@ -697,6 +745,7 @@ export type CouponUncheckedCreateWithoutAllowed_usersInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryUncheckedCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleUncheckedCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserUncheckedCreateNestedManyWithoutUsed_couponsInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCouponsInput
 }
@@ -753,6 +802,58 @@ export type CouponUpdateManyWithWhereWithoutAllowed_usersInput = {
   data: Prisma.XOR<Prisma.CouponUpdateManyMutationInput, Prisma.CouponUncheckedUpdateManyWithoutAllowed_usersInput>
 }
 
+export type CouponCreateWithoutAllowed_bundlesInput = {
+  created_at?: Date | string
+  updated_at?: Date | string
+  code: string
+  amount: number
+  discount_type?: $Enums.DiscountType
+  description?: string | null
+  date_expires?: Date | string | null
+  isPublic?: boolean
+  allowed_cat?: Prisma.CategoryCreateNestedManyWithoutCouponsInput
+  used_by?: Prisma.UserCreateNestedManyWithoutUsed_couponsInput
+  allowed_users?: Prisma.UserCreateNestedManyWithoutCouponsInput
+  orders?: Prisma.OrderCreateNestedManyWithoutCouponsInput
+}
+
+export type CouponUncheckedCreateWithoutAllowed_bundlesInput = {
+  id?: number
+  created_at?: Date | string
+  updated_at?: Date | string
+  code: string
+  amount: number
+  discount_type?: $Enums.DiscountType
+  description?: string | null
+  date_expires?: Date | string | null
+  isPublic?: boolean
+  allowed_cat?: Prisma.CategoryUncheckedCreateNestedManyWithoutCouponsInput
+  used_by?: Prisma.UserUncheckedCreateNestedManyWithoutUsed_couponsInput
+  allowed_users?: Prisma.UserUncheckedCreateNestedManyWithoutCouponsInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCouponsInput
+}
+
+export type CouponCreateOrConnectWithoutAllowed_bundlesInput = {
+  where: Prisma.CouponWhereUniqueInput
+  create: Prisma.XOR<Prisma.CouponCreateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput>
+}
+
+export type CouponUpsertWithWhereUniqueWithoutAllowed_bundlesInput = {
+  where: Prisma.CouponWhereUniqueInput
+  update: Prisma.XOR<Prisma.CouponUpdateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedUpdateWithoutAllowed_bundlesInput>
+  create: Prisma.XOR<Prisma.CouponCreateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedCreateWithoutAllowed_bundlesInput>
+}
+
+export type CouponUpdateWithWhereUniqueWithoutAllowed_bundlesInput = {
+  where: Prisma.CouponWhereUniqueInput
+  data: Prisma.XOR<Prisma.CouponUpdateWithoutAllowed_bundlesInput, Prisma.CouponUncheckedUpdateWithoutAllowed_bundlesInput>
+}
+
+export type CouponUpdateManyWithWhereWithoutAllowed_bundlesInput = {
+  where: Prisma.CouponScalarWhereInput
+  data: Prisma.XOR<Prisma.CouponUpdateManyMutationInput, Prisma.CouponUncheckedUpdateManyWithoutAllowed_bundlesInput>
+}
+
 export type CouponCreateWithoutOrdersInput = {
   created_at?: Date | string
   updated_at?: Date | string
@@ -763,6 +864,7 @@ export type CouponCreateWithoutOrdersInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserCreateNestedManyWithoutUsed_couponsInput
   allowed_users?: Prisma.UserCreateNestedManyWithoutCouponsInput
 }
@@ -778,6 +880,7 @@ export type CouponUncheckedCreateWithoutOrdersInput = {
   date_expires?: Date | string | null
   isPublic?: boolean
   allowed_cat?: Prisma.CategoryUncheckedCreateNestedManyWithoutCouponsInput
+  allowed_bundles?: Prisma.BundleUncheckedCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserUncheckedCreateNestedManyWithoutUsed_couponsInput
   allowed_users?: Prisma.UserUncheckedCreateNestedManyWithoutCouponsInput
 }
@@ -812,6 +915,7 @@ export type CouponCreateWithoutAllowed_catInput = {
   description?: string | null
   date_expires?: Date | string | null
   isPublic?: boolean
+  allowed_bundles?: Prisma.BundleCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserCreateNestedManyWithoutUsed_couponsInput
   allowed_users?: Prisma.UserCreateNestedManyWithoutCouponsInput
   orders?: Prisma.OrderCreateNestedManyWithoutCouponsInput
@@ -827,6 +931,7 @@ export type CouponUncheckedCreateWithoutAllowed_catInput = {
   description?: string | null
   date_expires?: Date | string | null
   isPublic?: boolean
+  allowed_bundles?: Prisma.BundleUncheckedCreateNestedManyWithoutCouponsInput
   used_by?: Prisma.UserUncheckedCreateNestedManyWithoutUsed_couponsInput
   allowed_users?: Prisma.UserUncheckedCreateNestedManyWithoutCouponsInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCouponsInput
@@ -863,6 +968,7 @@ export type CouponUpdateWithoutUsed_byInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUpdateManyWithoutCouponsNestedInput
   allowed_users?: Prisma.UserUpdateManyWithoutCouponsNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCouponsNestedInput
 }
@@ -878,6 +984,7 @@ export type CouponUncheckedUpdateWithoutUsed_byInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUncheckedUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUncheckedUpdateManyWithoutCouponsNestedInput
   allowed_users?: Prisma.UserUncheckedUpdateManyWithoutCouponsNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCouponsNestedInput
 }
@@ -904,6 +1011,7 @@ export type CouponUpdateWithoutAllowed_usersInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUpdateManyWithoutUsed_couponsNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCouponsNestedInput
 }
@@ -919,11 +1027,55 @@ export type CouponUncheckedUpdateWithoutAllowed_usersInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUncheckedUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUncheckedUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUncheckedUpdateManyWithoutUsed_couponsNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCouponsNestedInput
 }
 
 export type CouponUncheckedUpdateManyWithoutAllowed_usersInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount_type?: Prisma.EnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type CouponUpdateWithoutAllowed_bundlesInput = {
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount_type?: Prisma.EnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowed_cat?: Prisma.CategoryUpdateManyWithoutCouponsNestedInput
+  used_by?: Prisma.UserUpdateManyWithoutUsed_couponsNestedInput
+  allowed_users?: Prisma.UserUpdateManyWithoutCouponsNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutCouponsNestedInput
+}
+
+export type CouponUncheckedUpdateWithoutAllowed_bundlesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount_type?: Prisma.EnumDiscountTypeFieldUpdateOperationsInput | $Enums.DiscountType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowed_cat?: Prisma.CategoryUncheckedUpdateManyWithoutCouponsNestedInput
+  used_by?: Prisma.UserUncheckedUpdateManyWithoutUsed_couponsNestedInput
+  allowed_users?: Prisma.UserUncheckedUpdateManyWithoutCouponsNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutCouponsNestedInput
+}
+
+export type CouponUncheckedUpdateManyWithoutAllowed_bundlesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -945,6 +1097,7 @@ export type CouponUpdateWithoutOrdersInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUpdateManyWithoutUsed_couponsNestedInput
   allowed_users?: Prisma.UserUpdateManyWithoutCouponsNestedInput
 }
@@ -960,6 +1113,7 @@ export type CouponUncheckedUpdateWithoutOrdersInput = {
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowed_cat?: Prisma.CategoryUncheckedUpdateManyWithoutCouponsNestedInput
+  allowed_bundles?: Prisma.BundleUncheckedUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUncheckedUpdateManyWithoutUsed_couponsNestedInput
   allowed_users?: Prisma.UserUncheckedUpdateManyWithoutCouponsNestedInput
 }
@@ -985,6 +1139,7 @@ export type CouponUpdateWithoutAllowed_catInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowed_bundles?: Prisma.BundleUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUpdateManyWithoutUsed_couponsNestedInput
   allowed_users?: Prisma.UserUpdateManyWithoutCouponsNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCouponsNestedInput
@@ -1000,6 +1155,7 @@ export type CouponUncheckedUpdateWithoutAllowed_catInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date_expires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowed_bundles?: Prisma.BundleUncheckedUpdateManyWithoutCouponsNestedInput
   used_by?: Prisma.UserUncheckedUpdateManyWithoutUsed_couponsNestedInput
   allowed_users?: Prisma.UserUncheckedUpdateManyWithoutCouponsNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCouponsNestedInput
@@ -1024,6 +1180,7 @@ export type CouponUncheckedUpdateManyWithoutAllowed_catInput = {
 
 export type CouponCountOutputType = {
   allowed_cat: number
+  allowed_bundles: number
   used_by: number
   allowed_users: number
   orders: number
@@ -1031,6 +1188,7 @@ export type CouponCountOutputType = {
 
 export type CouponCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   allowed_cat?: boolean | CouponCountOutputTypeCountAllowed_catArgs
+  allowed_bundles?: boolean | CouponCountOutputTypeCountAllowed_bundlesArgs
   used_by?: boolean | CouponCountOutputTypeCountUsed_byArgs
   allowed_users?: boolean | CouponCountOutputTypeCountAllowed_usersArgs
   orders?: boolean | CouponCountOutputTypeCountOrdersArgs
@@ -1051,6 +1209,13 @@ export type CouponCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
  */
 export type CouponCountOutputTypeCountAllowed_catArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CategoryWhereInput
+}
+
+/**
+ * CouponCountOutputType without action
+ */
+export type CouponCountOutputTypeCountAllowed_bundlesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BundleWhereInput
 }
 
 /**
@@ -1086,6 +1251,7 @@ export type CouponSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   date_expires?: boolean
   isPublic?: boolean
   allowed_cat?: boolean | Prisma.Coupon$allowed_catArgs<ExtArgs>
+  allowed_bundles?: boolean | Prisma.Coupon$allowed_bundlesArgs<ExtArgs>
   used_by?: boolean | Prisma.Coupon$used_byArgs<ExtArgs>
   allowed_users?: boolean | Prisma.Coupon$allowed_usersArgs<ExtArgs>
   orders?: boolean | Prisma.Coupon$ordersArgs<ExtArgs>
@@ -1131,6 +1297,7 @@ export type CouponSelectScalar = {
 export type CouponOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "created_at" | "updated_at" | "code" | "amount" | "discount_type" | "description" | "date_expires" | "isPublic", ExtArgs["result"]["coupon"]>
 export type CouponInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   allowed_cat?: boolean | Prisma.Coupon$allowed_catArgs<ExtArgs>
+  allowed_bundles?: boolean | Prisma.Coupon$allowed_bundlesArgs<ExtArgs>
   used_by?: boolean | Prisma.Coupon$used_byArgs<ExtArgs>
   allowed_users?: boolean | Prisma.Coupon$allowed_usersArgs<ExtArgs>
   orders?: boolean | Prisma.Coupon$ordersArgs<ExtArgs>
@@ -1143,6 +1310,7 @@ export type $CouponPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Coupon"
   objects: {
     allowed_cat: Prisma.$CategoryPayload<ExtArgs>[]
+    allowed_bundles: Prisma.$BundlePayload<ExtArgs>[]
     used_by: Prisma.$UserPayload<ExtArgs>[]
     allowed_users: Prisma.$UserPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
@@ -1552,6 +1720,7 @@ readonly fields: CouponFieldRefs;
 export interface Prisma__CouponClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   allowed_cat<T extends Prisma.Coupon$allowed_catArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Coupon$allowed_catArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  allowed_bundles<T extends Prisma.Coupon$allowed_bundlesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Coupon$allowed_bundlesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BundlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   used_by<T extends Prisma.Coupon$used_byArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Coupon$used_byArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   allowed_users<T extends Prisma.Coupon$allowed_usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Coupon$allowed_usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Coupon$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Coupon$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2007,6 +2176,30 @@ export type Coupon$allowed_catArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.CategoryScalarFieldEnum | Prisma.CategoryScalarFieldEnum[]
+}
+
+/**
+ * Coupon.allowed_bundles
+ */
+export type Coupon$allowed_bundlesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bundle
+   */
+  select?: Prisma.BundleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Bundle
+   */
+  omit?: Prisma.BundleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BundleInclude<ExtArgs> | null
+  where?: Prisma.BundleWhereInput
+  orderBy?: Prisma.BundleOrderByWithRelationInput | Prisma.BundleOrderByWithRelationInput[]
+  cursor?: Prisma.BundleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BundleScalarFieldEnum | Prisma.BundleScalarFieldEnum[]
 }
 
 /**
