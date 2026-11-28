@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { AuditService } from 'src/audit/audit.service';
 import { BundleService } from 'src/bundle/bundle.service';
-import { Coupon, DiscountType } from 'src/generated/prisma/client';
+import { Coupon, DiscountType, Role } from 'src/generated/prisma/client';
 import { CouponGetPayload } from 'src/generated/prisma/models';
 import { MailService } from 'src/mail/mail.service';
 import { PrismaService } from 'src/prisma.service';
@@ -18,6 +18,8 @@ export interface CodeValidation {
 
 @Injectable()
 export class CouponService {
+  private readonly logger = new Logger(CouponService.name);
+
   constructor(
     private prisma: PrismaService,
     private mailService: MailService,
@@ -25,7 +27,7 @@ export class CouponService {
     private audit: AuditService
   ) {}
 
-  async create(data: CreateCouponDto, actorId?: number) {
+  async create({ notify_all, ...data }: CreateCouponDto, actorId?: number) {
     const oldCoupon = await this.prisma.coupon.findUnique({
       where: { code: data.code.toLowerCase() }
     });
@@ -66,15 +68,41 @@ export class CouponService {
         discount_type: coupon.discount_type,
         allowed_users: coupon.allowed_users.map((u) => u.id),
         allowed_cat: coupon.allowed_cat.map((c) => c.id),
-        allowed_bundles: coupon.allowed_bundles.map((b) => b.id)
+        allowed_bundles: coupon.allowed_bundles.map((b) => b.id),
+        notify_all: !!notify_all
       }
     });
 
-    coupon.allowed_users.forEach((user) => {
-      this.mailService.coupon(user, coupon.code, coupon.amount);
-    });
+    if (coupon.isPublic && notify_all) {
+      void this.notifyAllStudents(coupon);
+    } else {
+      coupon.allowed_users.forEach((user) => {
+        void this.mailService.coupon(user, coupon.code, coupon.amount);
+      });
+    }
 
     return coupon;
+  }
+
+  /**
+   * Emails a public coupon to every active student. Runs in the background,
+   * one email at a time, so a large list does not hold the request or hit
+   * Brevo's rate limits.
+   */
+  private async notifyAllStudents(coupon: Pick<Coupon, 'code' | 'amount'>) {
+    const students = await this.prisma.user.findMany({
+      where: { role: Role.customer, removed: false },
+      select: { email: true, first_name: true }
+    });
+
+    let sent = 0;
+    for (const student of students) {
+      if (await this.mailService.coupon(student, coupon.code, coupon.amount))
+        sent++;
+    }
+    this.logger.log(
+      `Coupon "${coupon.code}" emailed to ${sent}/${students.length} students`
+    );
   }
 
   async findMy(id: number) {
@@ -151,7 +179,11 @@ export class CouponService {
     });
   }
 
-  async update(id: number, data: UpdateCouponDto, actorId?: number) {
+  async update(
+    id: number,
+    { notify_all, ...data }: UpdateCouponDto,
+    actorId?: number
+  ) {
     await this.audit.log({
       actorId,
       action: 'coupon.update',
@@ -160,10 +192,19 @@ export class CouponService {
       data: JSON.parse(JSON.stringify(data))
     });
 
-    return this.prisma.coupon.update({
+    const before = data?.allowed_users
+      ? await this.prisma.coupon.findUnique({
+          where: { id },
+          select: { allowed_users: { select: { id: true } } }
+        })
+      : null;
+
+    const coupon = await this.prisma.coupon.update({
       where: { id },
       data: {
         ...data,
+        // Same rule as on create: no allowed users means anyone can use it
+        isPublic: data?.allowed_users ? !data.allowed_users.length : undefined,
         allowed_users: !!data?.allowed_users
           ? {
               set: data.allowed_users.map((id) => ({ id }))
@@ -192,6 +233,20 @@ export class CouponService {
         allowed_bundles: selectBundle
       }
     });
+
+    if (coupon.isPublic && notify_all) {
+      void this.notifyAllStudents(coupon);
+    } else if (before) {
+      // Notify only users added by this edit, like on create
+      const had = new Set(before.allowed_users.map((u) => u.id));
+      coupon.allowed_users
+        .filter((u) => !had.has(u.id))
+        .forEach((user) => {
+          void this.mailService.coupon(user, coupon.code, coupon.amount);
+        });
+    }
+
+    return coupon;
   }
 
   async remove(id: number, actorId?: number): Promise<Coupon> {

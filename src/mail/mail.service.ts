@@ -1,5 +1,5 @@
 import { BrevoClient } from '@getbrevo/brevo';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import dayjs from 'dayjs';
 import { readFileSync } from 'fs';
 import handlebars from 'handlebars';
@@ -22,6 +22,7 @@ interface OrderWithItems extends Order {
 @Injectable()
 export class MailService {
   private brevo: BrevoClient;
+  private readonly logger = new Logger(MailService.name);
 
   constructor() {
     this.brevo = new BrevoClient({ apiKey: process.env.BREVO_API_KEY });
@@ -34,18 +35,36 @@ export class MailService {
     const template = handlebars.compile(source);
     return template(context);
   }
-  async sendMail(to: string, subject: string, data: any, template: string) {
-    const html = this.loadTemplate(template, data);
+  /**
+   * Most emails are fire-and-forget notifications, so by default a failure is
+   * only logged. Not awaited, a rejected promise here used to be an unhandled
+   * rejection, which makes Node exit and takes the whole API down.
+   * Pass `rethrow` when the caller must report the failure (password reset).
+   */
+  async sendMail(
+    to: string,
+    subject: string,
+    data: any,
+    template: string,
+    { rethrow = false }: { rethrow?: boolean } = {}
+  ): Promise<boolean> {
     try {
+      const html = this.loadTemplate(template, data);
       await this.brevo.transactionalEmails.sendTransacEmail({
         subject,
         htmlContent: html,
         sender: { name: 'DanceMode', email: process.env.EMAIL },
         to: [{ email: to }]
       });
+      this.logger.log(`Sent "${template}" email to ${to}`);
+      return true;
     } catch (err) {
-      console.log(err);
-      throw new Error(err);
+      // Brevo's error message already includes the response body
+      this.logger.error(
+        `Failed to send "${template}" email to ${to}: ${err?.message ?? err}`
+      );
+      if (rethrow) throw new Error(`Email could not be sent`);
+      return false;
     }
   }
 
@@ -103,7 +122,7 @@ export class MailService {
     code: string,
     amount: number
   ) {
-    await this.sendMail(
+    return await this.sendMail(
       user.email,
       'New Coupon - Dance Mode',
       {
@@ -157,7 +176,8 @@ export class MailService {
         name: user.first_name,
         link
       },
-      'reset-password'
+      'reset-password',
+      { rethrow: true }
     );
   }
 }

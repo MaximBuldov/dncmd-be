@@ -1,6 +1,7 @@
 import { Transform } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDate,
   IsEnum,
   IsInt,
@@ -50,4 +51,9 @@ export class CreateCouponDto {
   @IsOptional()
   @IsArray()
   allowed_users: number[];
+
+  /** Not stored: email the coupon to every student (public coupons only) */
+  @IsOptional()
+  @IsBoolean()
+  notify_all?: boolean;
 }
