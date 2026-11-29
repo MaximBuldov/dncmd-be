@@ -14,6 +14,7 @@ import { TemplateModule } from './template/template.module';
 import { UserModule } from './user/user.module';
 import { CategoryModule } from './category/category.module';
 import { SettingModule } from './setting/setting.module';
+import { StatsModule } from './stats/stats.module';
 
 @Module({
   imports: [
@@ -29,7 +30,8 @@ import { SettingModule } from './setting/setting.module';
     TemplateModule,
     BundleModule,
     CategoryModule,
-    SettingModule
+    SettingModule,
+    StatsModule
   ],
   controllers: [AppController],
   providers: [AppService, Logger]
